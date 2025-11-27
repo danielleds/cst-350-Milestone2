@@ -1,0 +1,44 @@
+﻿@model Milestone2.Models.GameBoardModel
+
+<Link rel="stylesheet" href="~/css/minesweeper.css" />
+
+@if (Model.GameFinished)
+{
+    <h2>@ViewData["Message"]</h2>
+    <p><strong>Time elapsed:</strong> @TimeSpan.FromMilliseconds(Model.Time).ToString(@"hh\:mm\:ss")</p>
+    <p><strong>Score:</strong> @Model.Score</p>
+    <p><a href="/Minesweeper/NewGameSameSettings">New Game (Same settings)</a></p>
+    <p><a href="/Minesweeper/StartGame">Return to New Game Page</a></p>
+}
+
+<form asp-action="CellClick">
+
+    @if (!Model.GameFinished && !Model.FirstMove)
+    {
+        <p><strong>Time Elapsed: </strong><span id="stopwatch"></span></p>
+        <input type="hidden" id="internalStopwatchTime" name="internalStopwatchTime" value="@Model.Time" />
+    }
+
+    <div class="container">
+        @for (int x = 0; x < Model.Size; x++) // Row loop
+        {
+            for (int y = 0; y < Model.Size; y++) // Column loop
+            {
+                var cell = Model.Grid[x, y];
+                <div class="game-cell" data-id="@cell.Id">
+                    <button type="submit" name="id" value="@cell.Id"
+                        disabled="@(cell.Visited || Model.GameFinished ? "disabled" : null)">
+                        <img src="@cell.Image" alt="Minesweeper cell" />
+                    </button>
+                </div>
+            }
+            // new row
+            <div style="width:100%"></div>
+        }
+    </div>
+</form>
+
+@if (!Model.GameFinished && !Model.FirstMove)
+{
+    <script src="/js/timer.js"></script>
+}
